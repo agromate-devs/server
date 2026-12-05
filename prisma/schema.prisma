@@ -22,27 +22,29 @@ model User {
   webcams             Webcam[]
   passwordResetTokens PasswordResetToken[]
   fcmInstallations    FcmInstallation[]
+  roles               UserRole[]
+  permissions         UserPermission[]
 }
 
 model Plant {
-  id                      Int    @id @default(autoincrement())
+  id                      Int     @id @default(autoincrement())
   image                   String
   imageCopyright          String
   description             String
   name                    String
-  temperatureMin          Float  @default(18.0)
-  temperatureMax          Float  @default(24.0)
-  targetHumidity          Int    @default(50)
-  lightColor              String @default("4294198070")
-  lightIntensity          Int    @default(5) // Level (0-10)
-  lightDuration           String @default("09:00-19:00")
+  temperatureMin          Float   @default(18.0)
+  temperatureMax          Float   @default(24.0)
+  targetHumidity          Int     @default(50)
+  lightColor              String  @default("4294198070")
+  lightIntensity          Int     @default(5) // Level (0-10)
+  lightDuration           String  @default("09:00-19:00")
   wateringFrequency       Int? // In hours (interval between irrigations)
   waterQuantity           Int
   soilMoisture            Int? // Soil moisture threshold for watering
   humidificationFrequency Int? // In hours (interval between humidifications). If null, humidification is based on targetHumidity
   humidificationDuration  Int? // In minutes
-  difficultyLevel         Int    @default(3) // 1 (easy) to 5 (hard)
-  idSeed                  Int?   @unique // "id" of the plant in prisma/seed/plants.json, null for plants added by users
+  difficultyLevel         Int     @default(3) // 1 (easy) to 5 (hard)
+  idSeed                  Int?    @unique // "id" of the plant in prisma/seed/plants.json, null for plants added by users
   docsArticle             String? // Article of the plant in the website docs (e.g. "basil" -> <docs>/docs?article=basil)
 
   agrosmarts Agrosmart[]
@@ -120,4 +122,80 @@ model FcmInstallation {
   user User @relation(fields: [username], references: [username], onDelete: Cascade, onUpdate: Cascade)
 
   @@index([username])
+}
+
+// Permissions: <RESOURCE>_<OPERATION>, tied to endpoints / CRUD operations
+enum Permission {
+  PLANT_CREATE
+  PLANT_READ
+  PLANT_UPDATE
+  PLANT_DELETE
+
+  AGROSMART_CREATE
+  AGROSMART_READ
+  AGROSMART_UPDATE
+  AGROSMART_DELETE
+  AGROSMART_CONTROL // /agrosmart_control (POST/PATCH)
+  AGROSMART_METRICS_READ // /agrosmart_metrics, mean metrics
+
+  WEBCAM_CREATE
+  WEBCAM_READ
+  WEBCAM_UPDATE
+  WEBCAM_DELETE
+  WEBCAM_STREAM // /turn (TURN credentials)
+
+  WISHLIST_CREATE
+  WISHLIST_READ
+  WISHLIST_DELETE
+
+  USER_READ
+  USER_UPDATE
+  USER_DELETE
+
+  FCM_INSTALLATION_CREATE
+  FCM_INSTALLATION_DELETE
+
+  TELEMETRY_CREATE
+
+  ROLE_MANAGE // Assign/revoke roles and permissions
+}
+
+model Role {
+  name        String  @id // "admin", "user", ...
+  description String?
+
+  permissions RolePermission[]
+  users       UserRole[]
+}
+
+model RolePermission {
+  roleName   String
+  permission Permission
+
+  role Role @relation(fields: [roleName], references: [name], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([roleName, permission])
+}
+
+// User <-> role association (many-to-many)
+model UserRole {
+  username String
+  roleName String
+
+  user User @relation(fields: [username], references: [username], onDelete: Cascade, onUpdate: Cascade)
+  // Restrict: a role still assigned to some user cannot be deleted
+  role Role @relation(fields: [roleName], references: [name], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([username, roleName])
+  @@index([roleName])
+}
+
+// Extra capabilities granted to a single user, on top of those from their roles (grant only)
+model UserPermission {
+  username   String
+  permission Permission
+
+  user User @relation(fields: [username], references: [username], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([username, permission])
 }

@@ -92,6 +92,7 @@ export function addUser(fastify: FastifyInstance, prisma: PrismaClient) {
                         email,
                         username,
                         pswHash: pswHash,
+                        roles: { create: { roleName: 'user' } }, // Default role
                     },
                 });
             } catch (error) {
