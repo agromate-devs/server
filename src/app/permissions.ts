@@ -73,6 +73,16 @@ export async function getUserPermissions(prisma: PrismaClient, username: string)
 }
 
 export const ADMIN_ROLE = "admin";
+// Role assigned by POST /register
+export const DEFAULT_ROLE = "user";
+
+/**
+ * Whether a role is protected: the admin and default roles cannot be renamed or deleted,
+ * and the permissions of the admin role cannot be changed (it always has every permission).
+ */
+export function isProtectedRole(name: string): boolean {
+    return name === ADMIN_ROLE || name === DEFAULT_ROLE;
+}
 
 /**
  * Whether the user has the admin role. Used by the admin endpoints (/permission, /role),

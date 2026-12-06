@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
 import bcrypt from 'bcrypt';
 import MqttService from "../../app/mqtt";
+import { DEFAULT_ROLE } from "../../app/permissions";
 
 const saltRounds = 10;
 const mqttClient = MqttService.getClient();
@@ -92,7 +93,7 @@ export function addUser(fastify: FastifyInstance, prisma: PrismaClient) {
                         email,
                         username,
                         pswHash: pswHash,
-                        roles: { create: { roleName: 'user' } }, // Default role
+                        roles: { create: { roleName: DEFAULT_ROLE } },
                     },
                 });
             } catch (error) {

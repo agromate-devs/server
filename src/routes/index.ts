@@ -15,6 +15,8 @@ import { registerHealthRoutes } from "./health/health.routes";
 import { registerFcmInstallationRoutes } from "./fcm_installation/fcm_installation.routes";
 import { registerPermissionRoutes } from "./permission/permission.routes";
 import { registerRoleRoutes } from "./role/role.routes";
+import { registerUsersRoutes } from "./users/users.routes";
+import { registerUserRoleRoutes } from "./user_role/user_role.routes";
 
 export async function registerRoutes(fastify: FastifyInstance, prisma: PrismaClient) {
     registerUserRoutes(fastify, prisma);
@@ -31,6 +33,8 @@ export async function registerRoutes(fastify: FastifyInstance, prisma: PrismaCli
     registerFcmInstallationRoutes(fastify, prisma);
     registerPermissionRoutes(fastify, prisma);
     registerRoleRoutes(fastify, prisma);
+    registerUsersRoutes(fastify, prisma);
+    registerUserRoleRoutes(fastify, prisma);
     registerHealthRoutes(fastify);
 }
 

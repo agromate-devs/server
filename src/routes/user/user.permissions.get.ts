@@ -12,7 +12,8 @@ const errorSchema = {
 };
 
 /**
- * Effective permissions of the logged user, used by the clients to hide what the user cannot do.
+ * Effective permissions of the logged user, used by the clients to hide what the user cannot do,
+ * and their roles: clients read only the admin role from them, to show the administration section.
  * It is an auth-only route (see authHooks.ts): it must work even without USER_READ.
  */
 export function getUserPermissionsRoute(fastify: FastifyInstance, prisma: PrismaClient) {
@@ -22,7 +23,7 @@ export function getUserPermissionsRoute(fastify: FastifyInstance, prisma: Prisma
             schema: {
                 tags: ['User'],
                 summary: 'Get the permissions of the logged user',
-                description: 'Effective permissions (union of role permissions and direct grants) of the logged user',
+                description: 'Effective permissions (union of role permissions and direct grants) and roles of the logged user',
                 headers: {
                     type: 'object',
                     properties: {
@@ -43,6 +44,7 @@ export function getUserPermissionsRoute(fastify: FastifyInstance, prisma: Prisma
                                         type: 'array',
                                         items: { type: 'string', enum: Object.values(Permission) },
                                     },
+                                    roles: { type: 'array', items: { type: 'string' } },
                                 },
                             },
                         },
@@ -54,10 +56,13 @@ export function getUserPermissionsRoute(fastify: FastifyInstance, prisma: Prisma
         },
         async function handler(request, reply) {
             try {
-                const permissions = await getUserPermissions(prisma, request.user);
+                const [permissions, roles] = await Promise.all([
+                    getUserPermissions(prisma, request.user),
+                    prisma.userRole.findMany({ where: { username: request.user }, select: { roleName: true } }),
+                ]);
                 return reply.send({
                     success: true,
-                    data: { permissions: Array.from(permissions) },
+                    data: { permissions: Array.from(permissions), roles: roles.map(({ roleName }) => roleName) },
                 });
             } catch (error) {
                 fastify.log.error(error, 'Error retrieving user permissions');

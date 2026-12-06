@@ -156,8 +156,6 @@ enum Permission {
   FCM_INSTALLATION_DELETE
 
   TELEMETRY_CREATE
-
-  ROLE_MANAGE // Assign/revoke roles and permissions
 }
 
 model Role {
