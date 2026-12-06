@@ -71,3 +71,16 @@ export async function getUserPermissions(prisma: PrismaClient, username: string)
     }
     return permissions;
 }
+
+export const ADMIN_ROLE = "admin";
+
+/**
+ * Whether the user has the admin role. Used by the admin endpoints (/permission, /role),
+ * which are auth-only in the RBAC hook and check the role in the handler.
+ */
+export async function isAdmin(prisma: PrismaClient, username: string): Promise<boolean> {
+    const userRole = await prisma.userRole.findUnique({
+        where: { username_roleName: { username, roleName: ADMIN_ROLE } },
+    });
+    return userRole !== null;
+}
