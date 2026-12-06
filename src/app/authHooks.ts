@@ -8,7 +8,7 @@ import type { Permission } from "../../generated/prisma/enums";
 const noAuthRoutes = ["login", "register", "forgot_password" ,"reset_password.html", "reset_password", "docs", "telemetry", "version.txt", "agrosmart.bin", "turn", "health"];
 
 // Routes that only need a valid session, without a specific permission ("/*" = static files from public/)
-const authOnlyRoutes = ["/logout", "/*"];
+const authOnlyRoutes = ["/logout", "/user/permissions", "/*"];
 
 function isPublicRoute(url: string): boolean {
     return noAuthRoutes.includes(url.split('/')[1]);
