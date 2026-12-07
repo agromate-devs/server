@@ -70,10 +70,28 @@ INSERT INTO "RolePermission" ("roleName", "permission") VALUES
     ('admin', 'ROLE_MANAGE');
 
 -- user: everything except plant catalog writes and role management
-INSERT INTO "RolePermission" ("roleName", "permission")
-SELECT 'user', "permission" FROM "RolePermission"
-WHERE "roleName" = 'admin'
-  AND "permission" NOT IN ('PLANT_CREATE', 'PLANT_UPDATE', 'PLANT_DELETE', 'ROLE_MANAGE');
+INSERT INTO "RolePermission" ("roleName", "permission") VALUES
+    ('user', 'PLANT_READ'),
+    ('user', 'AGROSMART_CREATE'),
+    ('user', 'AGROSMART_READ'),
+    ('user', 'AGROSMART_UPDATE'),
+    ('user', 'AGROSMART_DELETE'),
+    ('user', 'AGROSMART_CONTROL'),
+    ('user', 'AGROSMART_METRICS_READ'),
+    ('user', 'WEBCAM_CREATE'),
+    ('user', 'WEBCAM_READ'),
+    ('user', 'WEBCAM_UPDATE'),
+    ('user', 'WEBCAM_DELETE'),
+    ('user', 'WEBCAM_STREAM'),
+    ('user', 'WISHLIST_CREATE'),
+    ('user', 'WISHLIST_READ'),
+    ('user', 'WISHLIST_DELETE'),
+    ('user', 'USER_READ'),
+    ('user', 'USER_UPDATE'),
+    ('user', 'USER_DELETE'),
+    ('user', 'FCM_INSTALLATION_CREATE'),
+    ('user', 'FCM_INSTALLATION_DELETE'),
+    ('user', 'TELEMETRY_CREATE');
 
 -- Existing users get the "user" role
 INSERT INTO "UserRole" ("username", "roleName")
