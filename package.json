@@ -6,7 +6,8 @@
     "dev": "tsx src/index.ts",
     "seed": "npm run seed:validate && tsx prisma/seed.ts",
     "seed:validate": "tsx prisma/validatePlants.ts",
-    "seed:validate:strict": "tsx prisma/validatePlants.ts --strict"
+    "seed:validate:strict": "tsx prisma/validatePlants.ts --strict",
+    "make-admin": "tsx prisma/makeAdmin.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.2.0",
