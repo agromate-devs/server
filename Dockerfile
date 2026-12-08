@@ -31,7 +31,7 @@ RUN mkdir -p /app/data/profile_pictures /app/public/plants \
 
 USER 100:101
 
-VOLUME ["/app/data", "/app/public"]
+VOLUME ["/app/data"]
 
 EXPOSE 3000
 
@@ -43,4 +43,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
 # lives in the /app/data volume, which may be a bind mount of a local database.
 # The seed runs non-interactively: new plants are inserted, existing ones are never overwritten.
 ENTRYPOINT ["/sbin/tini", "--"]
-CMD ["sh", "-c", "npx prisma migrate deploy && npx tsx prisma/validatePlants.ts && npx tsx prisma/seed.ts && exec npx tsx src/index.ts"]
+CMD ["sh", "-c", "npx prisma migrate deploy && npx tsx prisma/validatePlants.ts && npx tsx prisma/seed.ts -- --yes   && exec npx tsx src/index.ts"]
