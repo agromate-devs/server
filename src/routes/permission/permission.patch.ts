@@ -2,11 +2,11 @@ import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
 import { isAdmin } from "../../app/permissions";
 import {
-    authorizationHeaderSchema,
-    messageResponseSchema,
+    adminAuthorizationHeaderSchema,
     userPermissionsBodySchema,
     type UserPermissionsBody,
 } from "./permission.schema";
+import { messageResponseSchema } from "../common.schema";
 
 /**
  * Grants extra permissions directly to a user (admin only, checked here and not in the RBAC hook).
@@ -20,7 +20,7 @@ export function addUserPermissions(fastify: FastifyInstance, prisma: PrismaClien
                 summary: 'Grant permissions to a user',
                 description: 'Adds permissions granted directly to a user, on top of those of their roles. ' +
                     'Already granted permissions are ignored.',
-                headers: authorizationHeaderSchema,
+                headers: adminAuthorizationHeaderSchema,
                 body: userPermissionsBodySchema,
                 response: {
                     200: { description: 'Permissions granted', ...messageResponseSchema },

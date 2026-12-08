@@ -2,14 +2,7 @@ import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
 import { Permission } from "../../../generated/prisma/enums";
 import { getUserPermissions } from "../../app/permissions";
-
-const errorSchema = {
-    type: 'object',
-    properties: {
-        success: { type: 'boolean' },
-        message: { type: 'string' },
-    },
-};
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 /**
  * Effective permissions of the logged user, used by the clients to hide what the user cannot do,
@@ -24,13 +17,7 @@ export function getUserPermissionsRoute(fastify: FastifyInstance, prisma: Prisma
                 tags: ['User'],
                 summary: 'Get the permissions of the logged user',
                 description: 'Effective permissions (union of role permissions and direct grants) and roles of the logged user',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: { type: 'string', description: 'Bearer session token' },
-                    },
-                    required: ['authorization'],
-                },
+                headers: authorizationHeaderSchema,
                 response: {
                     200: {
                         description: 'Permissions retrieved successfully',
@@ -49,8 +36,8 @@ export function getUserPermissionsRoute(fastify: FastifyInstance, prisma: Prisma
                             },
                         },
                     },
-                    401: { description: 'Invalid or missing session token', ...errorSchema },
-                    500: { description: 'Internal server error', ...errorSchema },
+                    401: { description: 'Invalid or missing session token', ...messageResponseSchema },
+                    500: { description: 'Internal server error', ...messageResponseSchema },
                 },
             },
         },

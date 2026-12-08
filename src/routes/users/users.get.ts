@@ -2,7 +2,8 @@ import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
 import { Permission } from "../../../generated/prisma/enums";
 import { isAdmin } from "../../app/permissions";
-import { authorizationHeaderSchema, messageResponseSchema } from "../permission/permission.schema";
+import { adminAuthorizationHeaderSchema } from "../permission/permission.schema";
+import { messageResponseSchema } from "../common.schema";
 
 /**
  * Lists the users with their roles and direct permissions (admin only, checked here and not in the RBAC hook).
@@ -16,7 +17,7 @@ export function getUsers(fastify: FastifyInstance, prisma: PrismaClient) {
                 summary: 'List the users',
                 description: 'Returns the users, sorted by username, with their roles and the permissions granted ' +
                     'directly to them. The effective permissions are these plus those of the roles (see GET /role).',
-                headers: authorizationHeaderSchema,
+                headers: adminAuthorizationHeaderSchema,
                 querystring: {
                     type: 'object',
                     properties: {

@@ -1,20 +1,12 @@
 import { Permission } from "../../../generated/prisma/enums";
+import { authorizationHeaderSchema } from "../common.schema";
 
-// Response without data, used for success and error responses
-export const messageResponseSchema = {
-    type: 'object',
-    properties: {
-        success: { type: 'boolean' },
-        message: { type: 'string' },
-    },
-};
-
-export const authorizationHeaderSchema = {
-    type: 'object',
+// Header of the admin routes: the session must belong to a user with the admin role
+export const adminAuthorizationHeaderSchema = {
+    ...authorizationHeaderSchema,
     properties: {
         authorization: { type: 'string', description: 'Bearer session token of an admin' },
     },
-    required: ['authorization'],
 };
 
 export const permissionListSchema = {
@@ -34,7 +26,6 @@ export const userPermissionsBodySchema = {
     required: ['username', 'permissions'],
     additionalProperties: false,
 };
-
 
 export type UserPermissionsBody = {
     username: string;

@@ -1,6 +1,7 @@
 import {FastifyInstance} from "fastify";
 import type {PrismaClient} from '../../../generated/prisma/client';
 import {PrismaClientKnownRequestError} from "@prisma/client/runtime/client";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 export function deleteFcmInstallation(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.delete(
@@ -10,13 +11,7 @@ export function deleteFcmInstallation(fastify: FastifyInstance, prisma: PrismaCl
                 tags: ['Notifications'],
                 summary: 'Unregister a Firebase Installation ID',
                 description: 'Remove the Firebase Installation ID (FID) of an app installation, e.g. on logout. The FID must belong to the authenticated user.',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: {type: 'string'}
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 querystring: {
                     type: 'object',
                     properties: {
@@ -29,38 +24,10 @@ export function deleteFcmInstallation(fastify: FastifyInstance, prisma: PrismaCl
                     required: ['fid'],
                 },
                 response: {
-                    200: {
-                        description: 'FID successfully removed',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        }
-                    },
-                    404: {
-                        description: 'FID not found',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    500: {
-                        description: 'Internal server error',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
+                    200: { description: 'FID successfully removed', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    404: { description: 'FID not found', ...messageResponseSchema },
+                    500: { description: 'Internal server error', ...messageResponseSchema },
                 },
             },
         },

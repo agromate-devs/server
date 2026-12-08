@@ -1,5 +1,6 @@
 import {FastifyInstance} from "fastify";
 import {PrismaClient} from "@prisma/client/extension";
+import { messageResponseSchema } from "../common.schema";
 
 interface TelemetryBody {
     message: string;
@@ -28,30 +29,9 @@ export function postTelemetry(fastify: FastifyInstance, prisma: PrismaClient) {
                     required: ['message'],
                 },
                 response: {
-                    200: {
-                        description: 'Telemetry logged successfully',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized — invalid or missing macAddress',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    500: {
-                        description: 'Error during telemetry logging',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
+                    200: { description: 'Telemetry logged successfully', ...messageResponseSchema },
+                    401: { description: 'Unauthorized — invalid or missing macAddress', ...messageResponseSchema },
+                    500: { description: 'Error during telemetry logging', ...messageResponseSchema },
                 },
             },
         },

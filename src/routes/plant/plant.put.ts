@@ -3,6 +3,8 @@ import {PrismaClient} from "@prisma/client/extension";
 import {isBase64JPG} from "../../app/utils";
 import fs from "fs";
 import path from "path";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
+import { plantBodyProperties } from "./plant.schema";
 
 export function updatePlant(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.put(
@@ -12,84 +14,22 @@ export function updatePlant(fastify: FastifyInstance, prisma: PrismaClient) {
                 tags: ['Plants'],
                 summary: 'Update an existing plant',
                 description: 'Update an existing plant entry in the database',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: {type: 'string'}
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: {
-                        name: {type: 'string'},
-                        image: {type: 'string'},
-                        imageCopyright: {type: 'string'},
-                        description: {type: 'string'},
-                        temperatureMin: {type: 'number'},
-                        temperatureMax: {type: 'number'},
-                        targetHumidity: {type: 'number'},
-                        lightColor: {type: 'string'},
-                        lightIntensity: {type: 'number'},
-                        lightDuration: {type: 'string'},
-                        wateringFrequency: {type: ['number', 'null']},
-                        waterQuantity: {type: 'number'},
-                        soilMoisture: {type: ['number', 'null']},
-                        humidificationFrequency: {type: ['number', 'null']},
-                        humidificationDuration: {type: ['number', 'null']},
-                        difficultyLevel: {type: 'number'},
-                        docsArticle: {type: ['string', 'null'], pattern: '^[a-z0-9_-]+$', description: 'Article of the plant in the website docs (e.g. "basil")'},
-                    }
+                        id: { type: 'integer', description: 'ID of the plant to update' },
+                        ...plantBodyProperties,
+                    },
+                    required: ['id'],
                 },
                 response: {
-                    200: {
-                        description: 'Plant successfully updated',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    400: {
-                        description: 'Bad request due to invalid input',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        }
-                    },
-                    404: {
-                        description: 'Plant not found',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        }
-                    },
-                    413: {
-                        description: 'Image too large',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'}
-                        }
-                    },
-                    500: {
-                        description: 'Error during plant update',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
+                    200: { description: 'Plant successfully updated', ...messageResponseSchema },
+                    400: { description: 'Bad request due to invalid input', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    404: { description: 'Plant not found', ...messageResponseSchema },
+                    413: { description: 'Image too large', ...messageResponseSchema },
+                    500: { description: 'Error during plant update', ...messageResponseSchema },
                 },
             },
         },

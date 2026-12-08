@@ -6,6 +6,7 @@ import { isBase64JPG } from '../../app/utils';
 import * as crypto from "node:crypto";
 import bcrypt from "bcrypt";
 import MqttService from "../../app/mqtt";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 const saltRounds = 10;
 const mqttClient = MqttService.getClient();
@@ -18,13 +19,7 @@ export function editUser(fastify: FastifyInstance, prisma: PrismaClient) {
                 tags: ['User'],
                 summary: 'Edit user profile',
                 description: 'Allows authenticated users to change their username and/or password and/or profile picture',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: { type: 'string' }
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: {
@@ -38,38 +33,10 @@ export function editUser(fastify: FastifyInstance, prisma: PrismaClient) {
                     }
                 },
                 response: {
-                    200: {
-                        description: 'User updated successfully',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' }
-                        }
-                    },
-                    400: {
-                        description: 'Bad request',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' }
-                        }
-                    },
-                    401: {
-                        description: 'Unauthorized',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' }
-                        }
-                    },
-                    413: {
-                        description: 'Image too large',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' }
-                        }
-                    }
+                    200: { description: 'User updated successfully', ...messageResponseSchema },
+                    400: { description: 'Bad request', ...messageResponseSchema },
+                    401: { description: 'Unauthorized', ...messageResponseSchema },
+                    413: { description: 'Image too large', ...messageResponseSchema }
                 }
             }
         },

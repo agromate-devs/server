@@ -1,7 +1,8 @@
 import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
 import { ADMIN_ROLE, isAdmin } from "../../app/permissions";
-import { authorizationHeaderSchema, messageResponseSchema } from "../permission/permission.schema";
+import { adminAuthorizationHeaderSchema } from "../permission/permission.schema";
+import { messageResponseSchema } from "../common.schema";
 
 type SetUserRolesBody = {
     username: string;
@@ -21,7 +22,7 @@ export function setUserRoles(fastify: FastifyInstance, prisma: PrismaClient) {
                 description: 'The given roles replace the current roles of the user (an empty list removes them all). ' +
                     'Direct permissions are not affected. An admin cannot remove the admin role from themselves, ' +
                     'so there is always at least one admin.',
-                headers: authorizationHeaderSchema,
+                headers: adminAuthorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: {

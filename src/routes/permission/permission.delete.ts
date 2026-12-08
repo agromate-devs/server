@@ -2,11 +2,11 @@ import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
 import { isAdmin } from "../../app/permissions";
 import {
-    authorizationHeaderSchema,
-    messageResponseSchema,
+    adminAuthorizationHeaderSchema,
     userPermissionsBodySchema,
     type UserPermissionsBody,
 } from "./permission.schema";
+import { messageResponseSchema } from "../common.schema";
 
 /**
  * Revokes permissions granted directly to a user (admin only, checked here and not in the RBAC hook).
@@ -20,7 +20,7 @@ export function deleteUserPermissions(fastify: FastifyInstance, prisma: PrismaCl
                 summary: 'Revoke permissions from a user',
                 description: 'Removes permissions granted directly to a user. Permissions coming from the ' +
                     'user\'s roles are not affected, so the user may still have them. ',
-                headers: authorizationHeaderSchema,
+                headers: adminAuthorizationHeaderSchema,
                 body: userPermissionsBodySchema,
                 response: {
                     200: { description: 'Permissions revoked', ...messageResponseSchema },

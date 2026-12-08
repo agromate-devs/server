@@ -1,7 +1,8 @@
 import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
 import { isAdmin, isProtectedRole } from "../../app/permissions";
-import { authorizationHeaderSchema, messageResponseSchema } from "../permission/permission.schema";
+import { adminAuthorizationHeaderSchema } from "../permission/permission.schema";
+import { messageResponseSchema } from "../common.schema";
 import { roleSchema } from "./role.schema";
 
 /**
@@ -15,7 +16,7 @@ export function getRoles(fastify: FastifyInstance, prisma: PrismaClient) {
                 tags: ['Admin'],
                 summary: 'List the roles',
                 description: 'Returns every role, sorted by name, with its permissions and number of users.',
-                headers: authorizationHeaderSchema,
+                headers: adminAuthorizationHeaderSchema,
                 response: {
                     200: {
                         description: 'Roles retrieved',

@@ -1,7 +1,8 @@
 import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
 import { isAdmin, isProtectedRole } from "../../app/permissions";
-import { authorizationHeaderSchema, messageResponseSchema } from "../permission/permission.schema";
+import { adminAuthorizationHeaderSchema } from "../permission/permission.schema";
+import { messageResponseSchema } from "../common.schema";
 import { roleNameSchema } from "./role.schema";
 
 /**
@@ -16,7 +17,7 @@ export function deleteRole(fastify: FastifyInstance, prisma: PrismaClient) {
                 summary: 'Delete a role',
                 description: 'Deletes a role and its permissions. Roles still assigned to some user ' +
                     'and protected roles (admin, default role) cannot be deleted.',
-                headers: authorizationHeaderSchema,
+                headers: adminAuthorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: { name: roleNameSchema },

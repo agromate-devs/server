@@ -2,7 +2,8 @@ import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
 import type { Permission } from "../../../generated/prisma/enums";
 import { ADMIN_ROLE, isAdmin, isProtectedRole } from "../../app/permissions";
-import { authorizationHeaderSchema, messageResponseSchema, permissionListSchema } from "../permission/permission.schema";
+import { adminAuthorizationHeaderSchema, permissionListSchema } from "../permission/permission.schema";
+import { messageResponseSchema } from "../common.schema";
 import { roleNameSchema } from "./role.schema";
 
 type EditRoleBody = {
@@ -25,7 +26,7 @@ export function editRole(fastify: FastifyInstance, prisma: PrismaClient) {
                 description: 'Changes the name, the description and/or the permissions of a role. ' +
                     'The given permissions replace the current ones; omitted fields are unchanged. ' +
                     'Protected roles (admin, default role) cannot be renamed, and the permissions of the admin role cannot be changed.',
-                headers: authorizationHeaderSchema,
+                headers: adminAuthorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: {

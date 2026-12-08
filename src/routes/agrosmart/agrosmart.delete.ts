@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { PrismaClient } from "@prisma/client/extension";
 import MqttService, { deleteAgrosmartFromMQTT } from "../../app/mqtt";
 import InfluxDBConnector, { deleteAgrosmartFromInfluxDB } from "../../app/influxdb";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 const mqttClient = MqttService.getClient();
 const influxClient = InfluxDBConnector.getClient();
@@ -14,13 +15,7 @@ export function deleteAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) 
                 tags: ['Agrosmart'],
                 summary: 'Delete an Agrosmart',
                 description: 'Delete a agrosmart entry',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: { type: 'string' }
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 querystring: {
                     type: 'object',
                     properties: {
@@ -31,38 +26,10 @@ export function deleteAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) 
                     ],
                 },
                 response: {
-                    200: {
-                        description: 'Agrosmart deleted successfully',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    404: {
-                        description: "Agrosmart not found",
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    500: {
-                        description: 'Error during agrosmart deletion',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
+                    200: { description: 'Agrosmart deleted successfully', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    404: { description: "Agrosmart not found", ...messageResponseSchema },
+                    500: { description: 'Error during agrosmart deletion', ...messageResponseSchema },
                 },
             },
         },

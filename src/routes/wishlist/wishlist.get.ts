@@ -1,5 +1,6 @@
 import {FastifyInstance} from "fastify";
 import type {PrismaClient} from '../../../generated/prisma/client';
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 export function getWishList(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.get(
@@ -9,38 +10,11 @@ export function getWishList(fastify: FastifyInstance, prisma: PrismaClient) {
                 tags: ['Wishlist'],
                 summary: 'Get wishlist of a user',
                 description: 'Get all the plants associated to a username',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: {type: 'string'}
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 response: {
-                    200: {
-                        description: 'Wishlist retrieved successfully',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        }
-                    },
-                    500: {
-                        description: 'Internal server error',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
+                    200: { description: 'Wishlist retrieved successfully', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    500: { description: 'Internal server error', ...messageResponseSchema },
                 },
             },
         },

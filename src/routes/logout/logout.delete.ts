@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 export function logout(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.delete(
@@ -9,46 +10,12 @@ export function logout(fastify: FastifyInstance, prisma: PrismaClient) {
                 tags: ['Authentication'],
                 summary: 'Logout user',
                 description: 'Delete a session given the session token. The token must belong to the authenticated user.',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: { type: 'string', description: 'Bearer session token' },
-                    },
-                    required: ['authorization'],
-                },
+                headers: authorizationHeaderSchema,
                 response: {
-                    200: {
-                        description: 'Session deleted successfully',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    400: {
-                        description: 'Missing token',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    404: {
-                        description: 'Session not found',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
+                    200: { description: 'Session deleted successfully', ...messageResponseSchema },
+                    400: { description: 'Missing token', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    404: { description: 'Session not found', ...messageResponseSchema },
                 },
             },
         },

@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 export function deletePlant(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.delete<{ Querystring: { id: string } }>(
@@ -9,13 +10,7 @@ export function deletePlant(fastify: FastifyInstance, prisma: PrismaClient) {
                 tags: ['Plant'],
                 summary: 'Delete a plant from the database',
                 description: 'Delete a plant from the database entirely',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: { type: 'string' }
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 querystring: {
                     type: 'object',
                     properties: {
@@ -27,46 +22,11 @@ export function deletePlant(fastify: FastifyInstance, prisma: PrismaClient) {
                     required: ['id'],
                 },
                 response: {
-                    200: {
-                        description: 'Plant successfully deleted',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    404: {
-                        description: "Plant not found",
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    409: {
-                        description: "Plant is still referenced by some Agrosmarts",
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    500: {
-                        description: 'Internal server error',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
+                    200: { description: 'Plant successfully deleted', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    404: { description: "Plant not found", ...messageResponseSchema },
+                    409: { description: "Plant is still referenced by some Agrosmarts", ...messageResponseSchema },
+                    500: { description: 'Internal server error', ...messageResponseSchema },
                 },
             },
         },

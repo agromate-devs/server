@@ -2,7 +2,8 @@ import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
 import type { Permission } from "../../../generated/prisma/enums";
 import { isAdmin } from "../../app/permissions";
-import { authorizationHeaderSchema, messageResponseSchema, permissionListSchema } from "../permission/permission.schema";
+import { adminAuthorizationHeaderSchema, permissionListSchema } from "../permission/permission.schema";
+import { messageResponseSchema } from "../common.schema";
 
 /**
  * Creates a new role with the given permissions (admin only, checked here and not in the RBAC hook).
@@ -15,7 +16,7 @@ export function addRole(fastify: FastifyInstance, prisma: PrismaClient) {
                 tags: ['Admin'],
                 summary: 'Create a role',
                 description: 'Creates a new role with the given permissions.',
-                headers: authorizationHeaderSchema,
+                headers: adminAuthorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: {
