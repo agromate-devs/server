@@ -17,7 +17,7 @@ export function editUser(fastify: FastifyInstance, prisma: PrismaClient) {
             schema: {
                 tags: ['User'],
                 summary: 'Edit user profile',
-                description: 'Allows authenticated users to change their password and/or profile picture',
+                description: 'Allows authenticated users to change their username and/or password and/or profile picture',
                 headers: {
                     type: 'object',
                     properties: {
@@ -80,12 +80,10 @@ export function editUser(fastify: FastifyInstance, prisma: PrismaClient) {
                 profileImage?: string | null
             };
 
-            console.log("Body: ", request.body);
-
-            if (!password && !profileImage) {
+            if (!username && !password && !profileImage) {
                 return reply.status(400).send({
                     success: false,
-                    message: 'Nothing to update. Provide password or profilePicture.'
+                    message: 'Nothing to update: The body is empty.'
                 });
             }
 
@@ -161,4 +159,3 @@ export function editUser(fastify: FastifyInstance, prisma: PrismaClient) {
         }
     );
 }
-
