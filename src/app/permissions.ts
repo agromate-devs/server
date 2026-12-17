@@ -18,6 +18,7 @@ const permissionOverrides: Record<string, Partial<Record<HTTPMethods, Permission
     "/agrosmart_control": { POST: Permission.AGROSMART_CONTROL, PATCH: Permission.AGROSMART_CONTROL },
     "/agrosmart_metrics": { GET: Permission.AGROSMART_METRICS_READ, HEAD: Permission.AGROSMART_METRICS_READ },
     "/agrosmart_mean_metrics": { GET: Permission.AGROSMART_METRICS_READ, HEAD: Permission.AGROSMART_METRICS_READ },
+    "/delete_inactive": { DELETE: Permission.DELETE_INACTIVE },
 };
 
 const allPermissions = new Set<string>(Object.values(Permission));

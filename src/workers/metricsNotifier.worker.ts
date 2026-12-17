@@ -3,7 +3,7 @@ import {parentPort} from 'node:worker_threads';
 import {randomBytes} from 'node:crypto';
 import mqtt from 'mqtt';
 import {createPrismaClient} from '../app/utils';
-import FirebaseService, {sendPushNotification} from '../app/firebase';
+import FirebaseService, {notifyUser} from '../app/firebase';
 import {
     ActionEvent,
     Alert,
@@ -74,33 +74,6 @@ async function getAgrosmart(macAddress: string) {
     return agrosmart;
 }
 
-async function notify(username: string, macAddress: string, alert: Alert) {
-    const fids = (await prisma.fcmInstallation.findMany({where: {username}, select: {fid: true}}))
-        .map((i) => i.fid);
-
-    if (fids.length === 0) {
-        log('debug', `Alert ${alert.type} for ${macAddress} not sent: user ${username} has no FID`);
-        return;
-    }
-
-    if (!messaging) {
-        log('info', `[dry run] Alert ${alert.type} for ${macAddress} to ${username} (${fids.length} FIDs): ${alert.notification.body}`);
-        return;
-    }
-
-    log('info', "sending push");
-    const result = await sendPushNotification(messaging, fids, alert.notification);
-    log('info', `Alert ${alert.type} for ${macAddress} sent to ${username}: ${result.successCount}/${fids.length} delivered`);
-
-    if (result.errors.length > 0) {
-        log('warn', `FCM errors for ${username}: ${result.errors.join(', ')}`);
-    }
-    if (result.invalidFids.length > 0) {
-        await prisma.fcmInstallation.deleteMany({where: {fid: {in: result.invalidFids}}});
-        log('info', `Removed ${result.invalidFids.length} invalid FIDs of ${username}`);
-    }
-}
-
 async function handleMetrics(metrics: Metric) {
     log('debug', `Metrics from ${metrics.id}: ${JSON.stringify(metrics)}`);
 
@@ -116,8 +89,8 @@ async function handleMetrics(metrics: Metric) {
     // Marked before sending so that metrics arriving while FCM is answering do not trigger a duplicate
     alerts.forEach((alert) => cooldown.markSent(metrics.id, alert.type));
 
-    for (const alert of alerts) {
-        await notify(agrosmart.username, metrics.id, alert);
+  for (const alert of alerts) {
+        await notifyUser(prisma, messaging, agrosmart.username, alert.notification, log);
     }
 }
 
@@ -138,7 +111,7 @@ async function handleActionEvent(event: ActionEvent) {
         log('debug', `Event ${event.type} from ${event.id} not successful, no notification`);
         return;
     }
-    await notify(agrosmart.username, event.id, alert);
+    await notifyUser(prisma, messaging, agrosmart.username, alert.notification, log);
 }
 
 function roundMetric(metric: Metric) {

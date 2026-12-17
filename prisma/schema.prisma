@@ -137,6 +137,7 @@ enum Permission {
   AGROSMART_DELETE
   AGROSMART_CONTROL // /agrosmart_control (POST/PATCH)
   AGROSMART_METRICS_READ // /agrosmart_metrics, mean metrics
+  DELETE_INACTIVE // DELETE /delete_inactive: cleanup of the inactive agrosmarts of every user (cron job)
 
   WEBCAM_CREATE
   WEBCAM_READ

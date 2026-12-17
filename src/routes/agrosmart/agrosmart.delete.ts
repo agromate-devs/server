@@ -1,7 +1,8 @@
 import { FastifyInstance } from "fastify";
-import { PrismaClient } from "@prisma/client/extension";
-import MqttService, { deleteAgrosmartFromMQTT } from "../../app/mqtt";
-import InfluxDBConnector, { deleteAgrosmartFromInfluxDB } from "../../app/influxdb";
+import type { PrismaClient } from "../../../generated/prisma/client";
+import MqttService from "../../app/mqtt";
+import InfluxDBConnector from "../../app/influxdb";
+import { removeAgrosmart } from "../../app/agrosmartUtils";
 import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 const mqttClient = MqttService.getClient();
@@ -41,25 +42,7 @@ export function deleteAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) 
                     id
                 } = request.query as { id: string };
 
-                await prisma.agrosmart.delete({
-                    where: {
-                        username: request.user,
-                        macAddress: id,
-                    },
-                });
-
-
-                mqttClient.publish(
-                    `agrosmart/${id}/settings`,
-                    JSON.stringify({
-                        type: "delete",
-                        delete: true
-                    }),
-                    { retain: false }
-                );
-
-                await deleteAgrosmartFromMQTT(id, mqttClient);
-                await deleteAgrosmartFromInfluxDB(id, influxClient);
+                await removeAgrosmart(prisma, mqttClient, influxClient, id, request.user);
             } catch (error) {
                 // @ts-ignore
                 if (error.code == "P2025") {
@@ -70,7 +53,7 @@ export function deleteAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) 
                 }
 
                 // @ts-ignore
-                logger.error({ error: error.message, username: username }, "Error during agrosmart deletion");
+                logger.error({ error: error.message, username: request.user }, "Error during agrosmart deletion");
 
                 return reply.status(500).send({
                     success: false,
