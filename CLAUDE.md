@@ -22,7 +22,7 @@ npx prisma migrate deploy           # apply pending migrations
 npm run seed                        # seed:validate, then prisma/seed.ts (loads prisma/seed/plants.json)
 npm run seed:validate:strict        # catalog validator, fails on warnings too (what CI runs)
 npm run make-admin -- <username>    # give the admin role to an existing user
-npm run migrate-topics              # one-time: move retained configs to agrosmart/agrosmart_<mac>/settings (upgrade to 0.0.3)
+npm run migrate-topics              # one-time: move retained configs to agrosmart/agrosmart_<mac>/settings (upgrade to 0.3)
 npm run dev                         # tsx src/index.ts, listens on 0.0.0.0:3000
 npx tsc --noEmit -p . 2>&1 | grep '^src/'   # typecheck; errors under node_modules are pre-existing noise
 ```

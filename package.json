@@ -1,6 +1,6 @@
 {
   "name": "fastify",
-  "version": "0.0.3",
+  "version": "0.3.0",
   "license": "MIT",
   "scripts": {
     "dev": "tsx src/index.ts",
