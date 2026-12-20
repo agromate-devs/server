@@ -8,6 +8,9 @@ import { plantConfigBodyProperties } from "./agrosmart.schema";
 
 const mqttClient = MqttService.getClient();
 
+const configFields = Object.keys(plantConfigBodyProperties).filter((field) => field !== 'macAddress');
+const hasPlantConfig = (body: AgrosmartBody): boolean => configFields.some((field) => body[field] !== undefined);
+
 export function modifyAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.patch<{ Body: AgrosmartBody }>(
         '/agrosmart',
@@ -15,7 +18,7 @@ export function modifyAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) 
             schema: {
                 tags: ['Agrosmart'],
                 summary: 'Modify a specific Agrosmart',
-                description: 'Modify a specific Agrosmart to a update plant config or set an alias',
+                description: 'Update the alias and/or the plant config of an Agrosmart. Fields not specified keep their value',
                 headers: authorizationHeaderSchema,
                 body: {
                     type: 'object',
@@ -30,7 +33,7 @@ export function modifyAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) 
                         alias: {
                             type: 'string',
                             nullable: true,
-                            description: 'If alias is specified, configuration attributes will be ignored.'
+                            description: 'New alias. If null, the current one is kept.'
                         },
                     },
                     required: [
@@ -40,6 +43,7 @@ export function modifyAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) 
                 response: {
                     200: { description: 'Agrosmart modified successfully', ...messageResponseSchema },
                     401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    403: { description: 'The Agrosmart does not belong to the logged user', ...messageResponseSchema },
                     500: { description: 'Error during agrosmart modification', ...messageResponseSchema },
                 },
             },
@@ -54,18 +58,27 @@ export function modifyAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) 
                     alias
                 } = request.body;
 
-                let agrosmart;
-                if (alias != null) {
-                    agrosmart = await prisma.agrosmart.update({
-                        where: {
-                            macAddress
-                        },
-                        data: {
-                            alias
-                        }
+                const agrosmart = await prisma.agrosmart.findFirst({ where: { macAddress, username } });
+                if (agrosmart == null) {
+                    return reply.status(403).send({
+                        success: false,
+                        message: 'You don\'t have permission to modify this Agrosmart',
                     });
-                } else {
-                    const payload = await preparePlantConfiguration(request.body, logger, reply);
+                }
+
+                const data: { alias?: string; plantConfig?: PlantConfig } = {};
+
+                if (alias != null) {
+                    data.alias = alias;
+                }
+
+                if (hasPlantConfig(request.body)) {
+                    // Fields that are not in the request keep the saved value
+                    const payload = await preparePlantConfiguration(
+                        { ...(agrosmart.plantConfig as PlantConfig), ...request.body },
+                        logger,
+                        reply
+                    );
                     if (payload == null) {
                         return;
                     }
@@ -75,24 +88,10 @@ export function modifyAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) 
                     // Send the settings here so we are sure that when agrosmart connect to broker receive
                     // this message first(not delete one in case of previously elimination)
                     await publishToAgrosmart(mqttClient, macAddress, payload, true);
-
-                    agrosmart = await prisma.agrosmart.update({
-                        where: {
-                            macAddress,
-                            username
-                        },
-                        data: {
-                            plantConfig: payload
-                        }
-                    });
+                    data.plantConfig = payload;
                 }
 
-                if (agrosmart == null) {
-                    return reply.status(403).send({
-                        success: false,
-                        message: 'You don\'t have permission to modify this Agrosmart',
-                    });
-                }
+                await prisma.agrosmart.update({ where: { macAddress }, data });
             } catch (error) {
                 console.log(error);
                 return reply.status(500).send({
@@ -101,7 +100,7 @@ export function modifyAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) 
                 });
             }
 
-            return reply.send({ success: true, message: 'Agrosmart created!' });
+            return reply.send({ success: true, message: 'Agrosmart edited!' });
         },
     );
 }

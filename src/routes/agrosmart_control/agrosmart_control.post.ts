@@ -1,4 +1,5 @@
 import {FastifyBaseLogger, FastifyInstance} from "fastify";
+import type { PrismaClient } from "../../../generated/prisma/client";
 import MqttService from "../../app/mqtt";
 import { agrosmartTopic, BrokerUnavailableError, publishToAgrosmart } from "../../app/agrosmartUtils";
 import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
@@ -73,7 +74,7 @@ async function handleCommandAction(macAddress: string, action: ControlAction): P
     return { success: true, message: `Agrosmart ${action} action sent successfully` };
 }
 
-export function agrosmartControlPost(fastify: FastifyInstance) {
+export function agrosmartControlPost(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.post<{ Body: AgrosmartControlPostBody }>(
         '/agrosmart_control',
         {
@@ -110,6 +111,7 @@ export function agrosmartControlPost(fastify: FastifyInstance) {
                     },
                     400: { description: 'Invalid action', ...messageResponseSchema },
                     401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    403: { description: 'The Agrosmart does not belong to the logged user', ...messageResponseSchema },
                     500: { description: 'Error during agrosmart communication', ...messageResponseSchema },
                 },
             },
@@ -125,6 +127,14 @@ export function agrosmartControlPost(fastify: FastifyInstance) {
             }
 
             try {
+                const agrosmart = await prisma.agrosmart.findFirst({ where: { macAddress, username: request.user } });
+                if (agrosmart == null) {
+                    return reply.status(403).send({
+                        success: false,
+                        message: 'You don\'t have permission to control this Agrosmart',
+                    });
+                }
+
                 const response = action === "info"
                     ? await handleInfoAction(fastify.log, macAddress)
                     : await handleCommandAction(macAddress, action);

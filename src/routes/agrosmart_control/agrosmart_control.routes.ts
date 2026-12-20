@@ -4,7 +4,7 @@ import { agrosmartControl } from "./agrosmart_control.patch";
 import { agrosmartControlPost } from "./agrosmart_control.post";
 
 export function registerAgrosmartControlRoutes(fastify: FastifyInstance, prisma: PrismaClient) {
-    agrosmartControl(fastify);
-    agrosmartControlPost(fastify);
+    agrosmartControl(fastify, prisma);
+    agrosmartControlPost(fastify, prisma);
 }
 

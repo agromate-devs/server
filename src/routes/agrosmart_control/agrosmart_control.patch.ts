@@ -1,4 +1,5 @@
 import { FastifyInstance } from "fastify";
+import type { PrismaClient } from "../../../generated/prisma/client";
 import MqttService from "../../app/mqtt";
 import { publishToAgrosmart } from "../../app/agrosmartUtils";
 import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
@@ -11,7 +12,7 @@ interface AgrosmartControlBody { // Private interface of this endpoint, not expo
 
 const mqttClient = MqttService.getClient();
 
-export function agrosmartControl(fastify: FastifyInstance) {
+export function agrosmartControl(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.patch<{ Body: AgrosmartControlBody }>(
         '/agrosmart_control',
         {
@@ -40,6 +41,7 @@ export function agrosmartControl(fastify: FastifyInstance) {
                 response: {
                     200: { description: 'Agrosmart controlled successfully', ...messageResponseSchema },
                     401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    403: { description: 'The Agrosmart does not belong to the logged user', ...messageResponseSchema },
                     500: { description: 'Error during agrosmart communication', ...messageResponseSchema },
                 },
             },
@@ -51,6 +53,14 @@ export function agrosmartControl(fastify: FastifyInstance) {
                     hydrate,
                     humidify,
                 } = request.body;
+
+                const agrosmart = await prisma.agrosmart.findFirst({ where: { macAddress, username: request.user } });
+                if (agrosmart == null) {
+                    return reply.status(403).send({
+                        success: false,
+                        message: 'You don\'t have permission to control this Agrosmart',
+                    });
+                }
 
                 if (humidify == null) {
                     humidify = 0;
