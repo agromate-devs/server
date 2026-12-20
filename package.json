@@ -1,13 +1,14 @@
 {
   "name": "fastify",
-  "version": "1.0.0",
+  "version": "0.0.3",
   "license": "MIT",
   "scripts": {
     "dev": "tsx src/index.ts",
     "seed": "npm run seed:validate && tsx prisma/seed.ts",
     "seed:validate": "tsx prisma/validatePlants.ts",
     "seed:validate:strict": "tsx prisma/validatePlants.ts --strict",
-    "make-admin": "tsx prisma/makeAdmin.ts"
+    "make-admin": "tsx prisma/makeAdmin.ts",
+    "migrate-topics": "tsx prisma/migrateTopics.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.2.0",

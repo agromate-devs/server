@@ -1,5 +1,6 @@
 import {FastifyBaseLogger, FastifyInstance} from "fastify";
 import MqttService from "../../app/mqtt";
+import { agrosmartTopic, BrokerUnavailableError, publishToAgrosmart } from "../../app/agrosmartUtils";
 import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 // Subset of commands that can be triggered from this route
@@ -22,18 +23,6 @@ const mqttClient = MqttService.getClient();
 
 const isControlAction = (action: string): boolean => CONTROL_ACTIONS.includes(action);
 
-async function publishCommand(macAddress: string, command: ControlAction): Promise<void> {
-    try {
-        await mqttClient.publishAsync(
-            `agrosmart/${macAddress}/settings`,
-            JSON.stringify({ type: command }),
-            { retain: false, qos: 1 }
-        );
-    } catch (err: any) {
-        throw new Error(`Failed to publish to settings topic: ${err.message}`);
-    }
-}
-
 function waitForMessage(topic: string, timeoutMs: number): Promise<string> {
     return new Promise((resolve, reject) => {
         const onMessage = (receivedTopic: string, message: Buffer) => {
@@ -55,7 +44,10 @@ function waitForMessage(topic: string, timeoutMs: number): Promise<string> {
 }
 
 async function handleInfoAction(logger: FastifyBaseLogger, macAddress: string): Promise<ControlResponse> {
-    const infoTopic = `agrosmart/${macAddress}/info`;
+    const infoTopic = agrosmartTopic(macAddress, 'info');
+    if (!mqttClient.connected) {  // The subscribe would wait for the reconnection
+        throw new BrokerUnavailableError();
+    }
 
     try {
         await mqttClient.subscribeAsync(infoTopic, { qos: 1 });
@@ -66,7 +58,7 @@ async function handleInfoAction(logger: FastifyBaseLogger, macAddress: string): 
     try {
         const [info] = await Promise.all([
             waitForMessage(infoTopic, INFO_TIMEOUT_MS),
-            publishCommand(macAddress, "info"),
+            publishToAgrosmart(mqttClient, macAddress, { type: "info" }, false),
         ]);
         return { success: true, message: info };
     } finally {
@@ -77,7 +69,7 @@ async function handleInfoAction(logger: FastifyBaseLogger, macAddress: string): 
 }
 
 async function handleCommandAction(macAddress: string, action: ControlAction): Promise<ControlResponse> {
-    await publishCommand(macAddress, action);
+    await publishToAgrosmart(mqttClient, macAddress, { type: action }, false);
     return { success: true, message: `Agrosmart ${action} action sent successfully` };
 }
 

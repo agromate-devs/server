@@ -33,7 +33,7 @@ export async function registerPlugins(fastify: FastifyInstance) {
             info: {
                 title: 'Agromate Server API',
                 description: 'API for Agromate plant management application',
-                version: '1.0.0',
+                version: '0.0.3',
                 contact: {
                     name: 'Agromate Team',
                 },

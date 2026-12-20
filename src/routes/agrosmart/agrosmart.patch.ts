@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { PrismaClient } from "../../../generated/prisma/client";
 import { preparePlantConfiguration } from "../../app/utils";
 import MqttService from "../../app/mqtt";
+import { publishToAgrosmart } from "../../app/agrosmartUtils";
 import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 import { plantConfigBodyProperties } from "./agrosmart.schema";
 
@@ -73,11 +74,7 @@ export function modifyAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) 
 
                     // Send the settings here so we are sure that when agrosmart connect to broker receive
                     // this message first(not delete one in case of previously elimination)
-                    mqttClient.publish(
-                        `agrosmart/${macAddress}/settings`,
-                        JSON.stringify(payload),
-                        { retain: true }
-                    );
+                    await publishToAgrosmart(mqttClient, macAddress, payload, true);
 
                     agrosmart = await prisma.agrosmart.update({
                         where: {

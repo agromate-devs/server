@@ -35,7 +35,6 @@ class MqttService {
                 if (this.logger != null) {
                     this.logger.error(`MQTT Connection Error: ${err}`);
                 }
-                throw new Error("MQTT Error: " + err);
             });
         }
         return MqttService.instance;

@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
 import MqttService from "../../app/mqtt";
+import { publishToAgrosmart } from "../../app/agrosmartUtils";
 import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 interface AgrosmartControlBody { // Private interface of this endpoint, not exported to app.d.ts
@@ -64,15 +65,7 @@ export function agrosmartControl(fastify: FastifyInstance) {
                     return reply.send({ success: true, message: 'Agrosmart controlled successfully' });
                 }
 
-                mqttClient.publish(
-                    `agrosmart/${macAddress}/settings`,
-                    JSON.stringify({
-                        type: "control",
-                        hydrate,
-                        humidify,
-                    }),
-                    { retain: false }
-                );
+                await publishToAgrosmart(mqttClient, macAddress, { type: "control", hydrate, humidify }, false);
 
             } catch (error) {
                 console.log(error);

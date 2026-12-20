@@ -22,6 +22,7 @@ npx prisma migrate deploy           # apply pending migrations
 npm run seed                        # seed:validate, then prisma/seed.ts (loads prisma/seed/plants.json)
 npm run seed:validate:strict        # catalog validator, fails on warnings too (what CI runs)
 npm run make-admin -- <username>    # give the admin role to an existing user
+npm run migrate-topics              # one-time: move retained configs to agrosmart/agrosmart_<mac>/settings (upgrade to 0.0.3)
 npm run dev                         # tsx src/index.ts, listens on 0.0.0.0:3000
 npx tsc --noEmit -p . 2>&1 | grep '^src/'   # typecheck; errors under node_modules are pre-existing noise
 ```
@@ -56,8 +57,8 @@ The required permission is derived from method + path by an `onRoute` hook at st
 ### MQTT (`src/app/mqtt.ts`)
 `MqttService.getClient()` is a singleton connecting as `api_server`. The broker uses the Mosquitto **dynamic-security plugin**. The server creates and deletes broker clients and roles at runtime by publishing commands to `$CONTROL/dynamic-security/v1` (users on registration, `agrosmart_<mac>` clients on pairing, per-webcam roles). The base roles (e.g. `agrosmart`, `telegraf_consumer`) are set up on the broker as described in the website *First steps* page, not in this repo.
 
-Device topics:
-- `agrosmart/<mac>/settings`: the server publishes `{type: "config", ...PlantConfig}` (retained) on create/patch and `{type: "control", hydrate, humidify}` (not retained) from `agrosmart_control`.
+Device topics (build them with `agrosmartTopic` and send messages with `publishToAgrosmart`, both in `src/app/agrosmartUtils.ts`; await it and, on `BrokerUnavailableError`, send its message to the user):
+- `agrosmart/agrosmart_<mac>/settings` (the second level is the device's MQTT username, matched by the `%u` pattern in the broker ACLs): the server publishes `{type: "config", ...PlantConfig}` (retained) on create/patch and `{type: "control", hydrate, humidify}` (not retained) from `agrosmart_control`.
 - `agrosmart/metrics`: devices publish JSON with `id` and a `type`: `metric` for sensor readings (`temperature`, `humidity`, `soil_moisture`, `last_irrigation`, `water_reserve`, …), `irrigation` / `humidification` for action events. Messages without `type` come from older firmware and are treated as metrics (`notificationRules.ts`).
 - `webrtc/<webcamId>/#`: WebRTC signaling for webcams. `/turn` issues TURN credentials.
 

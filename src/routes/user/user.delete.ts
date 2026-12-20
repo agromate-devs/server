@@ -1,6 +1,7 @@
 import { FastifyInstance } from "fastify";
 import type { PrismaClient } from "../../../generated/prisma/client";
 import MqttService, { deleteAgrosmartFromMQTT, deleteWebcamFromMQTT } from "../../app/mqtt";
+import { publishToAgrosmart } from "../../app/agrosmartUtils";
 import InfluxDBConnector, { deleteAgrosmartFromInfluxDB } from "../../app/influxdb";
 import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
@@ -47,14 +48,12 @@ export function deleteUser(fastify: FastifyInstance, prisma: PrismaClient) {
                 });
 
                 for (const agrosmart of agrosmarts) {
-                    mqttClient.publish(
-                        `agrosmart/${agrosmart.macAddress}/settings`,
-                        JSON.stringify({
-                            type: "delete",
-                            delete: true
-                        }),
-                        { retain: false }
-                    );
+                    // A broker error must not prevent the user from deleting the account
+                    try {
+                        await publishToAgrosmart(mqttClient, agrosmart.macAddress, { type: "delete", delete: true }, false);
+                    } catch (error) {
+                        logger.error({ error, macAddress: agrosmart.macAddress }, "Can't send the delete command to agrosmart");
+                    }
                     await deleteAgrosmartFromMQTT(agrosmart.macAddress, mqttClient);
                     await deleteAgrosmartFromInfluxDB(agrosmart.macAddress, influxClient);
                 }
