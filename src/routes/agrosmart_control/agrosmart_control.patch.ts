@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
 import MqttService from "../../app/mqtt";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 interface AgrosmartControlBody { // Private interface of this endpoint, not exported to app.d.ts
     macAddress: string;
@@ -17,13 +18,7 @@ export function agrosmartControl(fastify: FastifyInstance) {
                 tags: ['Agrosmart'],
                 summary: 'Control Agrosmart',
                 description: 'Control Agrosmart irrigation and humidification. Default values to false',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: { type: 'string' }
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: {
@@ -42,30 +37,9 @@ export function agrosmartControl(fastify: FastifyInstance) {
                     ],
                 },
                 response: {
-                    200: {
-                        description: 'Agrosmart controlled successfully',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    500: {
-                        description: 'Error during agrosmart communication',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
+                    200: { description: 'Agrosmart controlled successfully', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    500: { description: 'Error during agrosmart communication', ...messageResponseSchema },
                 },
             },
         },

@@ -1,5 +1,7 @@
 import type {FastifyInstance} from 'fastify';
 import {PrismaClient} from "@prisma/client/extension";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
+import { plantSchema } from "./plant.schema";
 
 export function getPlants(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.get(
@@ -9,38 +11,18 @@ export function getPlants(fastify: FastifyInstance, prisma: PrismaClient) {
                 tags: ['Plants'],
                 summary: 'Get all plants',
                 description: 'Retrieve a list of all available plants',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: {type: 'string'}
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 response: {
                     200: {
                         description: 'Successfully retrieved plants',
                         type: 'object',
                         properties: {
                             success: {type: 'boolean'},
-                            data: {type: 'array'},
+                            data: {type: 'array', items: plantSchema},
                         },
                     },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        }
-                    },
-                    500: {
-                        description: 'Error fetching plants',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    500: { description: 'Error fetching plants', ...messageResponseSchema },
                 },
             },
         },

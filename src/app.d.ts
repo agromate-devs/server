@@ -1,3 +1,6 @@
+import type { HTTPMethods } from 'fastify';
+import type { Permission } from '../generated/prisma/enums';
+
 export { };
 
 declare global {
@@ -55,5 +58,12 @@ declare global {
 declare module 'fastify' {
     interface FastifyRequest {
         user: string;
+    }
+
+    interface FastifyContextConfig {
+        // Permission required for each HTTP method of the route, resolved at startup by the onRoute hook
+        permissions?: Partial<Record<HTTPMethods, Permission>>;
+        // The route only needs a valid session
+        authOnly?: boolean;
     }
 }

@@ -2,6 +2,8 @@ import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
 import bcrypt from 'bcrypt';
 import MqttService from "../../app/mqtt";
+import { DEFAULT_ROLE } from "../../app/permissions";
+import { messageResponseSchema } from "../common.schema";
 
 const saltRounds = 10;
 const mqttClient = MqttService.getClient();
@@ -24,38 +26,10 @@ export function addUser(fastify: FastifyInstance, prisma: PrismaClient) {
                     required: ['email', 'username', 'password'],
                 },
                 response: {
-                    200: {
-                        description: 'User successfully registered',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    400: {
-                        description: 'Username too long',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    409: {
-                        description: 'User already exists',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    500: {
-                        description: 'Internal server error',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
+                    200: { description: 'User successfully registered', ...messageResponseSchema },
+                    400: { description: 'Username too long', ...messageResponseSchema },
+                    409: { description: 'User already exists', ...messageResponseSchema },
+                    500: { description: 'Internal server error', ...messageResponseSchema },
                 },
             },
         },
@@ -92,6 +66,7 @@ export function addUser(fastify: FastifyInstance, prisma: PrismaClient) {
                         email,
                         username,
                         pswHash: pswHash,
+                        roles: { create: { roleName: DEFAULT_ROLE } },
                     },
                 });
             } catch (error) {

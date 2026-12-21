@@ -1,6 +1,7 @@
 import {Worker} from 'node:worker_threads';
 import {FastifyBaseLogger} from 'fastify';
 import fs from 'fs';
+import {FIREBASE_SERVICE_ACCOUNT_PATH} from '../app/firebase';
 
 let worker: Worker | null = null;
 
@@ -10,7 +11,7 @@ let worker: Worker | null = null;
  */
 export function startMetricsNotifier(logger: FastifyBaseLogger) {
     const log = logger.child({module: 'metrics-notifier'});
-    if(!fs.existsSync('./firebase-service-account.json')) {
+    if(!fs.existsSync(FIREBASE_SERVICE_ACCOUNT_PATH)) {
         log.warn("Firebase configuration is not here. Disabling cloud notification.")
         return;
     }

@@ -1,6 +1,7 @@
 import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
 import MqttService, { deleteWebcamFromMQTT } from "../../app/mqtt";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 const mqttClient = MqttService.getClient();
 
@@ -12,13 +13,7 @@ export function deleteWebcam(fastify: FastifyInstance, prisma: PrismaClient) {
                 tags: ['Webcam'],
                 summary: 'Delete a webcam',
                 description: 'Remove the webcam of the authenticated user from the server and the MQTT broker',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: { type: 'string' }
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: {
@@ -30,38 +25,10 @@ export function deleteWebcam(fastify: FastifyInstance, prisma: PrismaClient) {
                     required: ['id'],
                 },
                 response: {
-                    200: {
-                        description: 'Webcam deleted successfully',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    404: {
-                        description: 'Webcam not found',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    500: {
-                        description: 'Internal server error',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
+                    200: { description: 'Webcam deleted successfully', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    404: { description: 'Webcam not found', ...messageResponseSchema },
+                    500: { description: 'Internal server error', ...messageResponseSchema },
                 },
             },
         },

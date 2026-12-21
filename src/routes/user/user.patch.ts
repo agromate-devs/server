@@ -6,6 +6,7 @@ import { isBase64JPG } from '../../app/utils';
 import * as crypto from "node:crypto";
 import bcrypt from "bcrypt";
 import MqttService from "../../app/mqtt";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 const saltRounds = 10;
 const mqttClient = MqttService.getClient();
@@ -17,20 +18,15 @@ export function editUser(fastify: FastifyInstance, prisma: PrismaClient) {
             schema: {
                 tags: ['User'],
                 summary: 'Edit user profile',
-                description: 'Allows authenticated users to change their password and/or profile picture',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: { type: 'string' }
-                    },
-                    required: ['authorization']
-                },
+                description: 'Allows authenticated users to change their username, email, password and/or profile picture',
+                headers: authorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: {
                         username: { type: 'string', nullable: true, description: 'New username' },
+                        email: { type: 'string', format: 'email', nullable: true, description: 'New email address, must not be used by another user' },
                         password: { type: 'string', nullable: true, description: "New password" },
-                        profilePicture: {
+                        profileImage: {
                             type: 'string',
                             nullable: true,
                             description: 'Base64 encoded image without prefix (e.g. data:image/jpeg;base64,). Only JPG format is supported. Max size ' + process.env.MAX_IMAGE_SIZE + " bytes"
@@ -38,58 +34,30 @@ export function editUser(fastify: FastifyInstance, prisma: PrismaClient) {
                     }
                 },
                 response: {
-                    200: {
-                        description: 'User updated successfully',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' }
-                        }
-                    },
-                    400: {
-                        description: 'Bad request',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' }
-                        }
-                    },
-                    401: {
-                        description: 'Unauthorized',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' }
-                        }
-                    },
-                    413: {
-                        description: 'Image too large',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' }
-                        }
-                    }
+                    200: { description: 'User updated successfully', ...messageResponseSchema },
+                    400: { description: 'Bad request', ...messageResponseSchema },
+                    401: { description: 'Unauthorized', ...messageResponseSchema },
+                    409: { description: 'Email or username already used by another user', ...messageResponseSchema },
+                    413: { description: 'Image too large', ...messageResponseSchema }
                 }
             }
         },
         async function handler(request, reply) {
-            const { username, password, profileImage } = request.body as {
+            const { username, email, password, profileImage } = request.body as {
                 username?: string | null;
+                email?: string | null;
                 password?: string | null;
                 profileImage?: string | null
             };
 
-            console.log("Body: ", request.body);
-
-            if (!password && !profileImage) {
+            if (!username && !email && !password && !profileImage) {
                 return reply.status(400).send({
                     success: false,
-                    message: 'Nothing to update. Provide password or profilePicture.'
+                    message: 'Nothing to update: The body is empty.'
                 });
             }
 
-            const updateData: { username?: string; pswHash?: string; profileImage?: string | null } = {};
+            const updateData: { username?: string; email?: string; pswHash?: string; profileImage?: string | null } = {};
 
             if (username) {
                 updateData.username = username;
@@ -99,6 +67,21 @@ export function editUser(fastify: FastifyInstance, prisma: PrismaClient) {
                         message: 'Username must be at most 16 characters long'
                     });
                 }
+            }
+
+            if (email) {
+                // Checked before saving the profile picture, so a conflict leaves nothing behind
+                const emailOwner = await prisma.user.findFirst({
+                    where: { email, NOT: { username: request.user } },
+                    select: { username: true },
+                });
+                if (emailOwner) {
+                    return reply.status(409).send({
+                        success: false,
+                        message: 'Email already used by another user'
+                    });
+                }
+                updateData.email = email;
             }
 
             if (password) {
@@ -138,10 +121,22 @@ export function editUser(fastify: FastifyInstance, prisma: PrismaClient) {
                 updateData.profileImage = `${fileName}.jpg`;
             }
 
-            await prisma.user.update({
-                where: { username: request.user },
-                data: updateData
-            });
+            try {
+                await prisma.user.update({
+                    where: { username: request.user },
+                    data: updateData
+                });
+            } catch (error) {
+                // Unique constraint violation: the email was taken concurrently, or the username is already used
+                // @ts-ignore
+                if (error.code === 'P2002') {
+                    return reply.status(409).send({
+                        success: false,
+                        message: 'Email or username already used by another user'
+                    });
+                }
+                throw error;
+            }
 
             if (password) {
                 // MQTT password is used by the app to view webcams
@@ -161,4 +156,3 @@ export function editUser(fastify: FastifyInstance, prisma: PrismaClient) {
         }
     );
 }
-

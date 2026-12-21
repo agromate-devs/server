@@ -2,6 +2,8 @@ import { FastifyInstance } from "fastify";
 import { PrismaClient } from "@prisma/client/extension";
 import { preparePlantConfiguration } from "../../app/utils";
 import MqttService from "../../app/mqtt";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
+import { plantConfigBodyProperties } from "./agrosmart.schema";
 
 const mqttClient = MqttService.getClient();
 
@@ -13,32 +15,13 @@ export function addAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) {
                 tags: ['Agrosmart'],
                 summary: 'Register a new Agrosmart to a specific user',
                 description: 'Create a new agrosmart entry in the database and associate it with a user',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: { type: 'string' }
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: {
-                        macAddress: { type: 'string' },
+                        ...plantConfigBodyProperties,
                         espPassword: { type: 'string' },
                         plantID: { type: 'string' },
-                        soilMoisture: { type: ['number', 'null'] },
-                        targetHumidity: { type: 'number' },
-                        lightIntensity: { type: 'number' },
-                        temperatureMin: { type: 'number' },
-                        temperatureMax: { type: 'number' },
-                        lightDuration: { type: 'string' },
-                        lightColor: { type: 'string' },
-                        isTimeBasedIrrigationEnabled: { type: 'boolean' },
-                        wateringFrequency: { type: ['number', 'null'] },
-                        waterQuantity: { type: 'number' },
-                        isTimeBasedHumidificationEnabled: { type: 'boolean' },
-                        humidificationFrequency: { type: ['number', 'null'] },
-                        humidificationDuration: { type: ['number', 'null'] },
                     },
                     required: [
                         'macAddress',
@@ -55,30 +38,9 @@ export function addAgrosmart(fastify: FastifyInstance, prisma: PrismaClient) {
                     ],
                 },
                 response: {
-                    200: {
-                        description: 'Agrosmart created successfully',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    500: {
-                        description: 'Error during agrosmart creation',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
+                    200: { description: 'Agrosmart created successfully', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    500: { description: 'Error during agrosmart creation', ...messageResponseSchema },
                 },
             },
         },

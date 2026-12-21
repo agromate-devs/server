@@ -1,6 +1,7 @@
 import {FastifyInstance} from "fastify";
 import {PrismaClient} from "@prisma/client/extension";
 import InfluxDBConnector from "../../app/influxdb";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 const influxClient = InfluxDBConnector.getQueryClient();
 
@@ -12,13 +13,7 @@ export function getAgrosmartMeanMetrics(fastify: FastifyInstance, prisma: Prisma
                 tags: ['Agrosmart Metrics'],
                 summary: 'Get mean metrics for a specific sensor',
                 description: 'Retrieve mean metrics data (temperature, humidity) for a specific sensor ID',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: {type: 'string'}
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 querystring: {
                     type: 'object',
                     properties: {
@@ -40,38 +35,10 @@ export function getAgrosmartMeanMetrics(fastify: FastifyInstance, prisma: Prisma
                             data: {type: 'array'},
                         },
                     },
-                    400: {
-                        description: 'Missing required parameter',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    403: {
-                        description: 'Forbidden request',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    500: {
-                        description: 'Internal server error',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
+                    400: { description: 'Missing required parameter', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    403: { description: 'Forbidden request', ...messageResponseSchema },
+                    500: { description: 'Internal server error', ...messageResponseSchema },
                 },
             },
         },

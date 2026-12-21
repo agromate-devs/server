@@ -5,6 +5,7 @@ import {login} from "../login/login.get";
 import {editUser} from "./user.patch";
 import {getUser} from "./user.get";
 import {deleteUser} from "./user.delete";
+import {getUserPermissionsRoute} from "./user.permissions.get";
 
 export function registerUserRoutes(fastify: FastifyInstance, prisma: PrismaClient) {
     addUser(fastify, prisma);
@@ -12,4 +13,5 @@ export function registerUserRoutes(fastify: FastifyInstance, prisma: PrismaClien
     editUser(fastify, prisma);
     getUser(fastify, prisma);
     deleteUser(fastify,prisma);
+    getUserPermissionsRoute(fastify, prisma);
 }

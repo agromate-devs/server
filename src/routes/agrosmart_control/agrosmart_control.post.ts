@@ -1,5 +1,6 @@
 import {FastifyBaseLogger, FastifyInstance} from "fastify";
 import MqttService from "../../app/mqtt";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 // Subset of commands that can be triggered from this route
 const CONTROL_ACTIONS = ["update", "info", "reboot"];
@@ -88,13 +89,7 @@ export function agrosmartControlPost(fastify: FastifyInstance) {
                 tags: ['Agrosmart'],
                 summary: 'Control agrosmart',
                 description: 'Send an action (update, info or reboot) to an Agrosmart',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: { type: 'string' }
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: {
@@ -121,30 +116,9 @@ export function agrosmartControlPost(fastify: FastifyInstance) {
                             },
                         },
                     },
-                    400: {
-                        description: 'Invalid action',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    500: {
-                        description: 'Error during agrosmart communication',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
+                    400: { description: 'Invalid action', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    500: { description: 'Error during agrosmart communication', ...messageResponseSchema },
                 },
             },
         },

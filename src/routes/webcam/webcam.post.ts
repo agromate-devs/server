@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import type { PrismaClient } from '../../../generated/prisma/client';
 import bcrypt from "bcrypt";
 import MqttService, { createWebcamOnMQTT } from "../../app/mqtt";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 const saltRounds = 10;
 const mqttClient = MqttService.getClient();
@@ -17,13 +18,7 @@ export function addWebcam(fastify: FastifyInstance, prisma: PrismaClient) {
                 tags: ['Webcam'],
                 summary: 'Add a webcam to the user',
                 description: 'Add a webcam associated to the authenticated user',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: { type: 'string' }
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: {
@@ -43,46 +38,11 @@ export function addWebcam(fastify: FastifyInstance, prisma: PrismaClient) {
                     required: ['id', 'name', 'password'],
                 },
                 response: {
-                    200: {
-                        description: 'Webcam successfully added',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    400: {
-                        description: 'Invalid webcam ID or password',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        }
-                    },
-                    409: {
-                        description: 'Webcam already exists',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    500: {
-                        description: 'Internal server error',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
+                    200: { description: 'Webcam successfully added', ...messageResponseSchema },
+                    400: { description: 'Invalid webcam ID or password', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    409: { description: 'Webcam already exists', ...messageResponseSchema },
+                    500: { description: 'Internal server error', ...messageResponseSchema },
                 },
             },
         },

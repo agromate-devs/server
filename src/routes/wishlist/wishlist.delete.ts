@@ -1,5 +1,6 @@
 import {FastifyInstance} from "fastify";
 import type {PrismaClient} from '../../../generated/prisma/client';
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 export function deletePlantFromWishlist(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.delete(
@@ -9,13 +10,7 @@ export function deletePlantFromWishlist(fastify: FastifyInstance, prisma: Prisma
                 tags: ['Wishlist'],
                 summary: 'Delete a plant to a user Wishlist',
                 description: 'Delete a  plant to a user Wishlist',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: {type: 'string'}
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 querystring: {
                     type: 'object',
                     properties: {
@@ -27,38 +22,10 @@ export function deletePlantFromWishlist(fastify: FastifyInstance, prisma: Prisma
                     required: ['plantId'],
                 },
                 response: {
-                    200: {
-                        description: 'Plant successfully deleted',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        }
-                    },
-                    404: {
-                        description: "Plant not found",
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        }
-                    },
-                    500: {
-                        description: 'Internal server error',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
+                    200: { description: 'Plant successfully deleted', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    404: { description: "Plant not found", ...messageResponseSchema },
+                    500: { description: 'Internal server error', ...messageResponseSchema },
                 },
             },
         },

@@ -1,0 +1,46 @@
+// Fields of the body of POST and PUT /plant (POST requires some of them, PUT none)
+export const plantBodyProperties = {
+    name: { type: 'string' },
+    image: { type: 'string' },
+    imageCopyright: { type: 'string' },
+    description: { type: 'string' },
+    temperatureMin: { type: 'number' },
+    temperatureMax: { type: 'number' },
+    targetHumidity: { type: 'number' },
+    lightColor: { type: 'string' },
+    lightIntensity: { type: 'number' },
+    lightDuration: { type: 'string' },
+    wateringFrequency: { type: ['number', 'null'] },
+    waterQuantity: { type: 'number' },
+    soilMoisture: { type: ['number', 'null'] },
+    humidificationFrequency: { type: ['number', 'null'] },
+    humidificationDuration: { type: ['number', 'null'] },
+    difficultyLevel: { type: 'number' },
+    docsArticle: { type: ['string', 'null'], pattern: '^[a-z0-9_-]+$', description: 'Article of the plant in the website docs (e.g. "basil")' },
+};
+
+// A plant as returned by GET /plants, GET /agrosmart and GET /wishlist (every field of the Plant model)
+export const plantSchema = {
+    type: 'object',
+    properties: {
+        id: { type: 'integer' },
+        image: { type: 'string' },
+        imageCopyright: { type: 'string' },
+        description: { type: 'string' },
+        name: { type: 'string' },
+        temperatureMin: { type: 'number' },
+        temperatureMax: { type: 'number' },
+        targetHumidity: { type: 'integer' },
+        lightColor: { type: 'string' },
+        lightIntensity: { type: 'integer' },
+        lightDuration: { type: 'string' },
+        wateringFrequency: { type: ['integer', 'null'] },
+        waterQuantity: { type: 'integer' },
+        soilMoisture: { type: ['integer', 'null'] },
+        humidificationFrequency: { type: ['integer', 'null'] },
+        humidificationDuration: { type: ['integer', 'null'] },
+        difficultyLevel: { type: 'integer' },
+        idSeed: { type: ['integer', 'null'], description: 'ID of the plant in the seed catalog, null for plants added by users' },
+        docsArticle: { type: ['string', 'null'], description: 'Article of the plant in the website docs (e.g. "basil"), the client builds the URL' },
+    },
+};

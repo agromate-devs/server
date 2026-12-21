@@ -1,5 +1,6 @@
 import {FastifyInstance} from "fastify";
 import type {PrismaClient} from '../../../generated/prisma/client';
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 export function addPlantToWishlist(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.post(
@@ -9,13 +10,7 @@ export function addPlantToWishlist(fastify: FastifyInstance, prisma: PrismaClien
                 tags: ['Wishlist'],
                 summary: 'Add plant to the user Wishlist',
                 description: 'Add plant to the user Wishlist',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: {type: 'string'}
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: {
@@ -27,38 +22,10 @@ export function addPlantToWishlist(fastify: FastifyInstance, prisma: PrismaClien
                     required: ['plantId'],
                 },
                 response: {
-                    200: {
-                        description: 'Plant successfully added',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        }
-                    },
-                    409: {
-                        description: 'Plant already exists in the user Wishlist',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    500: {
-                        description: 'Internal server error',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
+                    200: { description: 'Plant successfully added', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    409: { description: 'Plant already exists in the user Wishlist', ...messageResponseSchema },
+                    500: { description: 'Internal server error', ...messageResponseSchema },
                 },
             },
         },

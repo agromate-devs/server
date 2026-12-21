@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import type { PrismaClient } from "../../../generated/prisma/client";
 import MqttService, { deleteAgrosmartFromMQTT, deleteWebcamFromMQTT } from "../../app/mqtt";
 import InfluxDBConnector, { deleteAgrosmartFromInfluxDB } from "../../app/influxdb";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 const mqttClient = MqttService.getClient();
 const influxClient = InfluxDBConnector.getClient();
@@ -14,48 +15,12 @@ export function deleteUser(fastify: FastifyInstance, prisma: PrismaClient) {
                 tags: ['User'],
                 summary: 'Delete user',
                 description: 'Delete a specific user and all related resources(wishlist entries and agrosmarts)',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: { type: 'string', description: 'Bearer JWT token' },
-                    },
-                    required: ['authorization'],
-                },
+                headers: authorizationHeaderSchema,
                 response: {
-                    200: {
-                        description: 'User deleted successfully',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: {
-                                type: 'string'
-                            },
-                        },
-                    },
-                    401: {
-                        description: 'Invalid or missing JWT token',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    404: {
-                        description: 'User not found',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    500: {
-                        description: 'Internal server error',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
+                    200: { description: 'User deleted successfully', ...messageResponseSchema },
+                    401: { description: 'Invalid or missing session token', ...messageResponseSchema },
+                    404: { description: 'User not found', ...messageResponseSchema },
+                    500: { description: 'Internal server error', ...messageResponseSchema },
                 },
             },
         },

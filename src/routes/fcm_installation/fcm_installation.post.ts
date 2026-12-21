@@ -1,5 +1,6 @@
 import {FastifyInstance} from "fastify";
 import type {PrismaClient} from '../../../generated/prisma/client';
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 export function registerFcmInstallation(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.post(
@@ -9,13 +10,7 @@ export function registerFcmInstallation(fastify: FastifyInstance, prisma: Prisma
                 tags: ['Notifications'],
                 summary: 'Register a Firebase Installation ID',
                 description: 'Associate the Firebase Installation ID (FID) of an app installation to the authenticated user, so that it receives the agrosmart push notifications. Registering again a FID already owned by the authenticated user succeeds, while a FID owned by another user is rejected.',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: {type: 'string'}
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 body: {
                     type: 'object',
                     properties: {
@@ -28,38 +23,10 @@ export function registerFcmInstallation(fastify: FastifyInstance, prisma: Prisma
                     required: ['fid'],
                 },
                 response: {
-                    200: {
-                        description: 'FID successfully registered',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        }
-                    },
-                    409: {
-                        description: 'FID already associated to another user',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    500: {
-                        description: 'Internal server error',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
+                    200: { description: 'FID successfully registered', ...messageResponseSchema },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    409: { description: 'FID already associated to another user', ...messageResponseSchema },
+                    500: { description: 'Internal server error', ...messageResponseSchema },
                 },
             },
         },

@@ -3,6 +3,7 @@ import type { PrismaClient } from '../../../generated/prisma/client';
 import crypto from 'node:crypto';
 import bcrypt from 'bcrypt';
 import { parseBasicAuth, validateAndExtractUsername } from '../../app/utils';
+import { messageResponseSchema } from "../common.schema";
 
 const STATIC_SECRET = process.env.TURN_SECRET;
 const TURN_URL = process.env.TURN_URL;
@@ -63,14 +64,7 @@ export function getTurnCredentials(fastify: FastifyInstance, prisma: PrismaClien
                             },
                         },
                     },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
                 },
             },
         },

@@ -14,9 +14,10 @@ export async function startServer() {
     MqttService.setLogger(fastify.log);
     InfluxDBConnector.setLogger(fastify.log);
 
+    // Before plugins and routes: its onRoute hook must see every route
+    setAuthHooks(fastify, prisma);
     await registerPlugins(fastify);
     await registerRoutes(fastify, prisma);
-    setAuthHooks(fastify, prisma);
 
     try {
         await fastify.ready();

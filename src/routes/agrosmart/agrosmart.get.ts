@@ -1,5 +1,7 @@
 import {FastifyInstance} from "fastify";
 import {PrismaClient} from "../../../generated/prisma/client";
+import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
+import { plantSchema } from "../plant/plant.schema";
 
 export function getAgrosmarts(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.get(
@@ -9,13 +11,7 @@ export function getAgrosmarts(fastify: FastifyInstance, prisma: PrismaClient) {
                 tags: ['Agrosmart'],
                 summary: 'Get all Agrosmarts for a specific user',
                 description: 'Retrieve all agrosmarts associated with a user, including plant details',
-                headers: {
-                    type: 'object',
-                    properties: {
-                        authorization: {type: 'string'}
-                    },
-                    required: ['authorization']
-                },
+                headers: authorizationHeaderSchema,
                 response: {
                     200: {
                         description: 'Successfully retrieved agrosmarts',
@@ -49,50 +45,14 @@ export function getAgrosmarts(fastify: FastifyInstance, prisma: PrismaClient) {
                                                 isTimeBasedHumidificationEnabled: {type: ['boolean']},
                                             },
                                         },
-                                        plant: {
-                                            type: 'object',
-                                            properties: {
-                                                id: {type: 'number'},
-                                                image: {type: 'string'},
-                                                imageCopyright: {type: 'string'},
-                                                description: {type: 'string'},
-                                                name: {type: 'string'},
-                                                temperatureMin: {type: 'number'},
-                                                temperatureMax: {type: 'number'},
-                                                targetHumidity: {type: 'number'},
-                                                lightColor: {type: ['string']},
-                                                lightIntensity: {type: ['number', 'null']},
-                                                lightDuration: {type: 'string'},
-                                                wateringFrequency: {type: ['number', 'null']},
-                                                soilMoisture: {type: ['number', 'null']},
-                                                humidificationFrequency: {type: ['number', 'null']},
-                                                humidificationDuration: {type: ['number', 'null']},
-                                                difficultyLevel: {type: ['number', 'null']},
-                                                plantColor: {type: 'number'},
-                                                docsArticle: {type: ['string', 'null'], description: 'Article of the plant in the website docs (e.g. "basil"), the client builds the URL'},
-                                            },
-                                        },
+                                        plant: plantSchema,
                                     },
                                 },
                             },
                         },
                     },
-                    401: {
-                        description: 'Unauthorized request',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
-                    500: {
-                        description: 'Internal server error',
-                        type: 'object',
-                        properties: {
-                            success: {type: 'boolean'},
-                            message: {type: 'string'},
-                        },
-                    },
+                    401: { description: 'Unauthorized request', ...messageResponseSchema },
+                    500: { description: 'Internal server error', ...messageResponseSchema },
                 },
             },
         },

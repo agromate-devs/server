@@ -4,6 +4,7 @@ import type { PrismaClient } from '../../../generated/prisma/client';
 import path from "path";
 import { generateJWT, parseBasicAuth } from "../../app/utils";
 import bcrypt from "bcrypt";
+import { messageResponseSchema } from "../common.schema";
 
 export function login(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.get(
@@ -34,22 +35,8 @@ export function login(fastify: FastifyInstance, prisma: PrismaClient) {
                             },
                         },
                     },
-                    400: {
-                        description: 'Missing username or password',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
-                    401: {
-                        description: 'Invalid username or password',
-                        type: 'object',
-                        properties: {
-                            success: { type: 'boolean' },
-                            message: { type: 'string' },
-                        },
-                    },
+                    400: { description: 'Missing username or password', ...messageResponseSchema },
+                    401: { description: 'Invalid username or password', ...messageResponseSchema },
                 },
             },
         },
