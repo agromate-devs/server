@@ -5,6 +5,7 @@ import path from "path";
 import { generateJWT, parseBasicAuth } from "../../app/utils";
 import bcrypt from "bcrypt";
 import { messageResponseSchema } from "../common.schema";
+import { getLoginCooldown, registerLoginFailure, resetLoginFailures } from "../../app/loginThrottle";
 
 export function login(fastify: FastifyInstance, prisma: PrismaClient) {
     fastify.get(
@@ -37,6 +38,7 @@ export function login(fastify: FastifyInstance, prisma: PrismaClient) {
                     },
                     400: { description: 'Missing username or password', ...messageResponseSchema },
                     401: { description: 'Invalid username or password', ...messageResponseSchema },
+                    429: { description: 'Too many failed attempts for this username, retry after the seconds in the Retry-After header', ...messageResponseSchema },
                 },
             },
         },
@@ -49,13 +51,31 @@ export function login(fastify: FastifyInstance, prisma: PrismaClient) {
                 return reply.status(400).send({ success: false, message: 'Username and password are required' });
             }
 
+            const cooldown = getLoginCooldown(username);
+            if (cooldown > 0) {
+                return reply
+                    .status(429)
+                    .header('Retry-After', cooldown)
+                    .send({ success: false, message: `Too many failed attempts, retry in ${cooldown} seconds` });
+            }
+
             const user = await prisma.user.findUnique({
                 where: { username },
             });
 
-            if (!user || !(await bcrypt.compare(password, user.pswHash))) {
+            if (!user) {
+              return reply.status(401).send({ success: false, message: 'Invalid username or password' });
+            }
+
+            if (!(await bcrypt.compare(password, user.pswHash))) {
+                const newCooldown = registerLoginFailure(username);
+                if (newCooldown > 0) {
+                    request.log.warn({ username }, `Login cooldown of ${newCooldown}s after repeated failures`);
+                }
                 return reply.status(401).send({ success: false, message: 'Invalid username or password' });
             }
+
+            resetLoginFailures(username);
 
             let profileImage = null;
 

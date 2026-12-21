@@ -72,6 +72,11 @@ with yours and never commit real secrets.
 | `NOTIFICATION_COOLDOWN_MINUTES`                | Minimum time between two identical alerts for the same device (default `360`) |
 | `AGROSMART_CACHE_TTL_MS`                       | Cache of the device owner in the notification worker (default `900000`)       |
 | `ALERT_DRY_RUN`                                | `true` logs the push notifications instead of sending them                    |
+| `LOGIN_FREE_ATTEMPTS`                          | Failed logins allowed per username before the cooldown starts (default `5`)   |
+| `LOGIN_COOLDOWN_BASE_SECONDS`                  | First login cooldown, doubled at every further failure (default `30`)         |
+| `LOGIN_COOLDOWN_MAX_MINUTES`                   | Maximum login cooldown (default `15`)                                         |
+| `LOGIN_FAILURES_RESET_MINUTES`                 | Failed logins are forgotten after this time without failures (default `60`)   |
+| `LOGIN_CLEANUP_INTERVAL_MINUTES`               | How often expired failed logins are removed from memory (default `10`)        |
 
 Push notifications need a Firebase service account saved as `firebase-service-account.json` in the working directory:
 without it notifications are disabled. See
