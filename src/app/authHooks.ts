@@ -4,15 +4,17 @@ import { getUserPermissions, resolveRoutePermission } from "./permissions";
 import type { PrismaClient } from "../../generated/prisma/client";
 import type { Permission } from "../../generated/prisma/enums";
 
-// First path segment of routes that need no authentication
-const noAuthRoutes = ["login", "register", "forgot_password" ,"reset_password.html", "reset_password", "docs", "telemetry", "version.txt", "agrosmart.bin", "turn", "health"];
+// Full paths of the routes, and of the files in public/, that need no authentication
+const noAuthRoutes = ["/login", "/register", "/forgot_password", "/reset_password.html", "/reset_password", "/telemetry", "/version.txt", "/agrosmart.bin", "/turn", "/health"];
 
 // Routes that only need a valid session, without a specific permission ("/*" = static files from public/)
 // "/permission", "/role", "/users" and "/user_role" are admin-only: the admin role is checked in their handlers
 const authOnlyRoutes = ["/logout", "/user/permissions", "/permission", "/role", "/users", "/user_role", "/*"];
 
-function isPublicRoute(url: string): boolean {
-    return noAuthRoutes.includes(url.split('/')[1]);
+function isPublicRoute(routeUrl: string, requestUrl: string = routeUrl): boolean {
+    // Swagger UI registers many routes under /docs (/docs/json, /docs/static/*, ...): all of them are public.
+    // Check the route and not the request, which the client controls: "/docs/../<file>" must not skip the authentication
+    return routeUrl.startsWith('/docs') || noAuthRoutes.includes(requestUrl.split('?')[0]);
 }
 
 /**
@@ -44,7 +46,7 @@ export function setAuthHooks(fastify: FastifyInstance, prisma: PrismaClient): vo
     fastify.addHook('onRequest', async (req, reply) => {
         const url = req.routeOptions.url;
         // No matching route (404) or CORS preflight (answered by @fastify/cors)
-        if (url === undefined || req.method === 'OPTIONS' || isPublicRoute(url)) {
+        if (url === undefined || req.method === 'OPTIONS' || isPublicRoute(url, req.url)) {
             return;
         }
 
