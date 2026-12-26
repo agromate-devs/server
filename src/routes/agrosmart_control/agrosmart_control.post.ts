@@ -5,7 +5,7 @@ import { agrosmartTopic, BrokerUnavailableError, publishToAgrosmart } from "../.
 import { authorizationHeaderSchema, messageResponseSchema } from "../common.schema";
 
 // Subset of commands that can be triggered from this route
-const CONTROL_ACTIONS = ["update", "info", "reboot"];
+const CONTROL_ACTIONS = ["update", "info", "reboot", "water_cycle"];
 type ControlAction = typeof CONTROL_ACTIONS[number];
 
 const INFO_TIMEOUT_MS = 15000;
@@ -81,7 +81,8 @@ export function agrosmartControlPost(fastify: FastifyInstance, prisma: PrismaCli
             schema: {
                 tags: ['Agrosmart'],
                 summary: 'Control agrosmart',
-                description: 'Send an action (update, info or reboot) to an Agrosmart',
+                description: 'Send an action (update, info, reboot or water_cycle) to an Agrosmart. '
+                    + 'water_cycle runs now an irrigation with the configured water quantity and reschedules the next one',
                 headers: authorizationHeaderSchema,
                 body: {
                     type: 'object',
