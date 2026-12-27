@@ -43,6 +43,8 @@ declare global {
         isTimeBasedHumidificationEnabled: boolean;
         humidificationFrequency: number; // Hours between humidifications
         humidificationDuration: number; // Minutes per humidification
+        timezone?: string; // IANA name
+        timezonePosix?: string; // Rule derived from timezone, used by the device
         type?: string;
         [key: string]: any; // For prisma update
     }

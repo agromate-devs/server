@@ -43,6 +43,7 @@ export function getAgrosmarts(fastify: FastifyInstance, prisma: PrismaClient) {
                                                 humidificationFrequency: {type: ['number', 'null']},
                                                 humidificationDuration: {type: ['number', 'null']},
                                                 isTimeBasedHumidificationEnabled: {type: ['boolean']},
+                                                timezone: {type: 'string'},
                                             },
                                         },
                                         plant: plantSchema,

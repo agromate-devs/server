@@ -2,6 +2,7 @@ import Fastify, { FastifyBaseLogger, FastifyReply, FastifyRequest } from 'fastif
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
 import { PrismaClient } from '../../generated/prisma/client';
 import jwt, { JwtPayload } from 'jsonwebtoken';
+import { toPosixTimezone } from './timezones';
 
 export function createFastifyApp() {
     const isDevelopment = process.env.NODE_ENV !== 'production';
@@ -139,6 +140,7 @@ export async function validateAndExtractUsername(
  *
  * Validates the request parameters based on the irrigation mode (time-based or soil-moisture-based)
  * and on the humidification mode (time-based or humidity-based).
+ * If the request has a timezone, adds its POSIX rule (timezonePosix), the only one read by the device.
  * Returns an object on success else null
  *
  * @param request - Body from the /agrosmart request.
@@ -160,7 +162,8 @@ export async function preparePlantConfiguration(request: AgrosmartBody, logger: 
         waterQuantity,
         isTimeBasedHumidificationEnabled,
         humidificationFrequency,
-        humidificationDuration
+        humidificationDuration,
+        timezone
     } = request;
 
     if (isTimeBasedIrrigationEnabled && (wateringFrequency == null || waterQuantity == null)) {
@@ -188,6 +191,17 @@ export async function preparePlantConfiguration(request: AgrosmartBody, logger: 
         return null;
     }
 
+    // Optional: older apps don't send it, and Agrosmart uses its default timezone
+    const timezonePosix = timezone == null ? undefined : toPosixTimezone(timezone);
+    if (timezone != null && timezonePosix === undefined) {
+        logger.warn(`Unknown timezone: ${timezone}`);
+        await reply.status(401).send({
+            success: false,
+            message: 'Unknown timezone: it must be an IANA name (e.g. "Europe/Rome")'
+        });
+        return null;
+    }
+
     return {
         soilMoisture,
         targetHumidity,
@@ -201,7 +215,8 @@ export async function preparePlantConfiguration(request: AgrosmartBody, logger: 
         waterQuantity,
         isTimeBasedHumidificationEnabled,
         humidificationFrequency,
-        humidificationDuration
+        humidificationDuration,
+        ...(timezonePosix !== undefined && { timezone, timezonePosix })
     };
 }
 

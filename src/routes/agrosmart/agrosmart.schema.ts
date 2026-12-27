@@ -14,4 +14,5 @@ export const plantConfigBodyProperties = {
     isTimeBasedHumidificationEnabled: { type: 'boolean' },
     humidificationFrequency: { type: ['number', 'null'] },
     humidificationDuration: { type: ['number', 'null'] },
+    timezone: { type: 'string', description: 'IANA timezone of lightDuration (e.g. "Europe/Rome")' },
 };
